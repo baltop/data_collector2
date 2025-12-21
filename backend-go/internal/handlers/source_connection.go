@@ -218,14 +218,60 @@ func (h *SourceConnectionHandler) DeleteConnection(c *gin.Context) {
 
 	db := database.GetDB()
 
-	result := db.Delete(&models.SourceConnection{}, "id = ?", id)
+	// Start transaction
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	if err := tx.Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to start transaction"})
+		return
+	}
+
+	// 1. Find all tables for this connection
+	var tables []models.SourceTable
+	if err := tx.Where("connection_id = ?", id).Find(&tables).Error; err != nil {
+		tx.Rollback()
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	// 2. Delete columns for each table
+	for _, table := range tables {
+		if err := tx.Where("table_id = ?", table.ID).Delete(&models.SourceColumn{}).Error; err != nil {
+			tx.Rollback()
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+	}
+
+	// 3. Delete tables
+	if err := tx.Where("connection_id = ?", id).Delete(&models.SourceTable{}).Error; err != nil {
+		tx.Rollback()
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	// 4. Delete connection
+	result := tx.Delete(&models.SourceConnection{}, "id = ?", id)
 	if result.Error != nil {
+		tx.Rollback()
 		c.JSON(http.StatusInternalServerError, gin.H{"error": result.Error.Error()})
 		return
 	}
 
 	if result.RowsAffected == 0 {
+		tx.Rollback()
 		c.JSON(http.StatusNotFound, gin.H{"detail": "Source connection not found"})
+		return
+	}
+
+	// Commit transaction
+	if err := tx.Commit().Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to commit transaction"})
 		return
 	}
 

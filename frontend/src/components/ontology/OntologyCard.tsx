@@ -93,7 +93,7 @@ export function OntologyCard({ type }: OntologyCardProps) {
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    router.push(`/ontology/${type.id}/edit`);
+                    router.push(`/ontology/${type.id}?edit=true`);
                     setShowMenu(false);
                   }}
                   className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[var(--foreground)] hover:bg-[var(--accent)] transition-colors"

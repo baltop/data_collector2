@@ -117,5 +117,27 @@ func buildConnectionString(conn *models.SourceConnection) (string, error) {
 		return fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable",
 			conn.Host, conn.Port, username, password, dbname), nil
 	}
+	if conn.DBType == models.DBTypeMySQL {
+		username := "root"
+		if conn.Username != nil {
+			username = *conn.Username
+		}
+
+		password := ""
+		if conn.EncryptedPassword != nil && *conn.EncryptedPassword != "" {
+			decrypted, err := DecryptPassword(*conn.EncryptedPassword)
+			if err == nil {
+				password = decrypted
+			}
+		}
+
+		dbname := ""
+		if conn.DatabaseName != nil {
+			dbname = *conn.DatabaseName
+		}
+
+		return fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?charset=utf8mb4&collation=utf8mb4_unicode_ci&parseTime=True&loc=Local",
+			username, password, conn.Host, conn.Port, dbname), nil
+	}
 	return "", fmt.Errorf("not implemented")
 }

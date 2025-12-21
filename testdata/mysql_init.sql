@@ -2,7 +2,7 @@
 -- This is sample data for testing the Schema Crawler feature
 
 -- Create schema for aircraft operations
-CREATE DATABASE IF NOT EXISTS aircraft_db;
+CREATE DATABASE IF NOT EXISTS aircraft_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE aircraft_db;
 
 -- Aircraft table (항공기 정보)
@@ -17,7 +17,7 @@ CREATE TABLE aircraft (
     last_maintenance_date DATE COMMENT '마지막 정비일',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) COMMENT='항공기 마스터 테이블';
+) COMMENT='항공기 마스터 테이블' CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Flight records table (비행 기록)
 CREATE TABLE flight_records (
@@ -32,7 +32,7 @@ CREATE TABLE flight_records (
     pilot_id INT COMMENT '기장 ID',
     status ENUM('scheduled', 'departed', 'arrived', 'cancelled') DEFAULT 'scheduled' COMMENT '상태',
     FOREIGN KEY (aircraft_id) REFERENCES aircraft(aircraft_id)
-) COMMENT='비행 기록 테이블';
+) COMMENT='비행 기록 테이블' CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Maintenance logs table (정비 이력)
 CREATE TABLE maintenance_logs (
@@ -46,7 +46,7 @@ CREATE TABLE maintenance_logs (
     cost DECIMAL(12, 2) COMMENT '정비 비용',
     parts_replaced TEXT COMMENT '교체 부품',
     FOREIGN KEY (aircraft_id) REFERENCES aircraft(aircraft_id)
-) COMMENT='정비 이력 테이블';
+) COMMENT='정비 이력 테이블' CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Pilots table (조종사 정보)
 CREATE TABLE pilots (
@@ -59,7 +59,7 @@ CREATE TABLE pilots (
     total_flight_hours DECIMAL(10, 2) DEFAULT 0 COMMENT '총 비행시간',
     hire_date DATE COMMENT '입사일',
     status ENUM('active', 'on_leave', 'retired') DEFAULT 'active' COMMENT '상태'
-) COMMENT='조종사 정보 테이블';
+) COMMENT='조종사 정보 테이블' CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Insert sample data
 INSERT INTO aircraft (registration_no, model, manufacturer, manufacture_date, status, total_flight_hours, last_maintenance_date) VALUES

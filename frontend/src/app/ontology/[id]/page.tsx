@@ -1,6 +1,7 @@
 "use client";
 
-import { use } from "react";
+import { use, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -24,8 +25,16 @@ interface PageProps {
 
 export default function OntologyDetailPage({ params }: PageProps) {
   const { id } = use(params);
+  const searchParams = useSearchParams();
   const { data: type, isLoading, error, refetch } = useOntologyType(id);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+  // Open edit modal if ?edit=true in URL
+  useEffect(() => {
+    if (searchParams.get("edit") === "true" && type) {
+      setIsEditModalOpen(true);
+    }
+  }, [searchParams, type]);
 
   if (isLoading) {
     return (

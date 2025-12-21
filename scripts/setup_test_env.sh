@@ -119,7 +119,7 @@ register_sources() {
     "db_type": "mysql",
     "host": "localhost",
     "port": 3307,
-    "database": "aircraft_db",
+    "database_name": "aircraft_db",
     "username": "root",
     "password": "mysql_root_2024",
     "description": "테스트용 MySQL 항공기 데이터베이스"
@@ -144,10 +144,10 @@ EOF
         --data-binary @- << 'EOF'
 {
     "name": "공장 관리 시스템",
-    "db_type": "postgresql",
+    "db_type": "postgres",
     "host": "localhost",
     "port": 5434,
-    "database": "factory_db",
+    "database_name": "factory_db",
     "username": "test_user",
     "password": "test_pass_2024",
     "description": "테스트용 PostgreSQL 공장 데이터베이스"

@@ -18,7 +18,7 @@ type OntologyType struct {
 	UpdatedAt   time.Time `gorm:"default:CURRENT_TIMESTAMP" json:"updated_at"`
 
 	// Relations
-	Properties []OntologyProperty `gorm:"foreignKey:TypeID" json:"properties,omitempty"`
+	Properties []OntologyProperty `gorm:"foreignKey:TypeID" json:"-"`
 }
 
 func (OntologyType) TableName() string {
@@ -51,7 +51,7 @@ type OntologyTypeResponse struct {
 	IconName    *string                    `json:"icon_name"`
 	Color       *string                    `json:"color"`
 	IsActive    bool                       `json:"is_active"`
-	Properties  []OntologyPropertyResponse `json:"properties,omitempty"`
+	Properties  []OntologyPropertyResponse `json:"properties"`
 	CreatedAt   time.Time                  `json:"created_at"`
 	UpdatedAt   time.Time                  `json:"updated_at"`
 }
@@ -62,9 +62,9 @@ type OntologyTypeListResponse struct {
 }
 
 func (o *OntologyType) ToResponse() OntologyTypeResponse {
-	properties := make([]OntologyPropertyResponse, len(o.Properties))
-	for i, prop := range o.Properties {
-		properties[i] = prop.ToResponse()
+	properties := make([]OntologyPropertyResponse, 0, len(o.Properties))
+	for _, prop := range o.Properties {
+		properties = append(properties, prop.ToResponse())
 	}
 
 	return OntologyTypeResponse{

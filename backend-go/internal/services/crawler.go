@@ -64,7 +64,7 @@ func (s *CrawlerService) buildConnectionString(conn *models.SourceConnection) (s
 		return fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable",
 			conn.Host, conn.Port, username, password, dbName), nil
 	case models.DBTypeMySQL:
-		return fmt.Sprintf("%s:%s@tcp(%s:%d)/%s",
+		return fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?charset=utf8mb4&collation=utf8mb4_unicode_ci&parseTime=True&loc=Local",
 			username, password, conn.Host, conn.Port, dbName), nil
 	default:
 		return "", fmt.Errorf("unsupported database type: %s", conn.DBType)
@@ -263,6 +263,11 @@ func (s *CrawlerService) crawlMySQL(conn *models.SourceConnection) (*CrawlResult
 
 	if err := db.Ping(); err != nil {
 		return nil, fmt.Errorf("failed to ping database: %w", err)
+	}
+
+	// Force charset just in case
+	if _, err := db.Exec("SET NAMES utf8mb4"); err != nil {
+		return nil, fmt.Errorf("failed to set charset: %w", err)
 	}
 
 	result := &CrawlResult{}

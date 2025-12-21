@@ -14,7 +14,7 @@ import {
   Node,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { Save, Trash2, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Save, Trash2, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/Button";
 import { SourceColumnNode } from "./SourceColumnNode";
@@ -50,6 +50,7 @@ export function MappingEditor({
     type: "success" | "error";
     text: string;
   } | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   const { data: tablesData } = useSourceTables(sourceConnectionId);
   const { data: ontologyType } = useOntologyType(ontologyTypeId);
@@ -130,6 +131,7 @@ export function MappingEditor({
       const sourceColumnId = connection.source.replace("col-", "");
       const propertyId = connection.target.replace("prop-", "");
 
+      setIsSaving(true);
       try {
         const result = await createMutation.mutateAsync({
           source_column_id: sourceColumnId,
@@ -149,13 +151,16 @@ export function MappingEditor({
           )
         );
 
-        setMessage({ type: "success", text: "매핑이 생성되었습니다" });
-        setTimeout(() => setMessage(null), 3000);
+        setMessage({ type: "success", text: "✓ 매핑이 자동 저장되었습니다" });
+        setTimeout(() => setMessage(null), 5000);
       } catch (error) {
         setMessage({
           type: "error",
-          text: error instanceof Error ? error.message : "매핑 생성 실패",
+          text: error instanceof Error ? error.message : "매핑 저장 실패",
         });
+        setTimeout(() => setMessage(null), 5000);
+      } finally {
+        setIsSaving(false);
       }
     },
     [createMutation, setEdges]
@@ -163,21 +168,24 @@ export function MappingEditor({
 
   const onEdgeDelete = useCallback(
     async (edgesToDelete: Edge[]) => {
+      setIsSaving(true);
       for (const edge of edgesToDelete) {
         const mappingId = edge.data?.mappingId;
         if (mappingId) {
           try {
             await deleteMutation.mutateAsync(mappingId as string);
-            setMessage({ type: "success", text: "매핑이 삭제되었습니다" });
-            setTimeout(() => setMessage(null), 3000);
+            setMessage({ type: "success", text: "✓ 매핑이 삭제되고 저장되었습니다" });
+            setTimeout(() => setMessage(null), 5000);
           } catch (error) {
             setMessage({
               type: "error",
               text: "매핑 삭제 실패",
             });
+            setTimeout(() => setMessage(null), 5000);
           }
         }
       }
+      setIsSaving(false);
     },
     [deleteMutation]
   );
@@ -237,6 +245,12 @@ export function MappingEditor({
         </div>
 
         <div className="flex items-center gap-4">
+          {isSaving && (
+            <div className="flex items-center gap-2 text-sm text-blue-600 dark:text-blue-400">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>저장 중...</span>
+            </div>
+          )}
           <div className="text-sm text-[var(--muted-foreground)]">
             매핑: <span className="font-medium text-[var(--foreground)]">{mappingCount}개</span>
             {unmappedRequired > 0 && (
@@ -308,6 +322,9 @@ export function MappingEditor({
         <p className="text-sm text-[var(--muted-foreground)]">
           <strong>사용법:</strong> 좌측 소스 컬럼의 핸들(●)을 드래그하여 우측 온톨로지 속성에 연결하세요.
           연결선을 클릭하고 Delete 키로 삭제할 수 있습니다.
+        </p>
+        <p className="text-xs text-[var(--muted-foreground)] mt-2 opacity-75">
+          💡 <strong>자동 저장:</strong> 매핑을 생성하거나 삭제하면 즉시 데이터베이스에 저장됩니다.
         </p>
       </div>
     </div>
