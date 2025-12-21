@@ -1,0 +1,66 @@
+services:
+  # Metadata Store (메타데이터 저장용)
+  postgres:
+    image: postgres:15-alpine
+    container_name: oos_postgres
+    environment:
+      POSTGRES_USER: oos_admin
+      POSTGRES_PASSWORD: oos_secret_2024
+      POSTGRES_DB: oos_metadata
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/init_db.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oos_admin -d oos_metadata"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Test Data Source - MySQL (항공기 데이터)
+  mysql_test:
+    image: mysql:8.0
+    container_name: oos_mysql_test
+    environment:
+      MYSQL_ROOT_PASSWORD: mysql_root_2024
+      MYSQL_DATABASE: aircraft_db
+      MYSQL_USER: test_user
+      MYSQL_PASSWORD: test_pass_2024
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_test_data:/var/lib/mysql
+      - ./testdata/mysql_init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pmysql_root_2024"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Test Data Source - PostgreSQL (공장 데이터)
+  postgres_test:
+    image: postgres:15-alpine
+    container_name: oos_postgres_test
+    environment:
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: test_pass_2024
+      POSTGRES_DB: factory_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_test_data:/var/lib/postgresql/data
+      - ./testdata/postgres_init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test_user -d factory_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  mysql_test_data:
+  postgres_test_data:
